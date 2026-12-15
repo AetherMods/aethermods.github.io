@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Castor leaflet route</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<style>
+  html, body { margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #1d1d1f; background: #fff; overflow-x: hidden; }
+  table { min-width: 560px; }
+  header { padding: 10px 14px; border-bottom: 1px solid #ddd; }
+  header h1 { margin: 0; font-size: 19px; }
+  header p { margin: 3px 0 0; font-size: 13px; color: #555; }
+  #map { width: 100%; height: 72vh; height: 72dvh; min-height: 380px; }
+  main { padding: 12px 14px 28px; max-width: 980px; }
+  h2 { font-size: 17px; margin: 20px 0 8px; }
+  details { border: 1px solid #ddd; border-radius: 8px; padding: 8px 12px; margin: 10px 0; }
+  details summary { font-weight: 600; cursor: pointer; }
+  .tablewrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { border-bottom: 1px solid #e3e3e3; padding: 6px 7px; text-align: left; vertical-align: top; }
+  th { background: #f4f4f5; }
+  td.n, th.n { text-align: right; white-space: nowrap; }
+  .note { background: #fff8e1; border-left: 4px solid #e0a800; padding: 8px 10px; font-size: 13px; margin: 10px 0; }
+  ul { padding-left: 20px; font-size: 14px; } li { margin: 4px 0; }
+  .kv { font-size: 14px; } .kv div { margin: 4px 0; }
+  /* markers */
+  .pin { border-radius: 50%; color: #fff; font-weight: 700; text-align: center; border: 1.5px solid #fff; box-shadow: 0 0 2px rgba(0,0,0,.6); box-sizing: border-box; }
+  .pin.multi { border: 2.5px solid #fff; outline: 1px solid rgba(0,0,0,.45); }
+  .legstart { border-radius: 50%; color: #fff; font-weight: 800; text-align: center; border: 2.5px solid #111; box-sizing: border-box; box-shadow: 0 1px 3px rgba(0,0,0,.5); }
+  .cul { width: 14px; height: 14px; background: #ffd400; border: 2px solid #222; transform: rotate(45deg); box-sizing: border-box; }
+  .startmk { font-size: 30px; line-height: 30px; color: #e0007a; text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff; text-align: center; }
+  .leaflet-tooltip.streetlbl { background: rgba(255,255,255,.85); border: none; box-shadow: none; color: #222; font-weight: 600; font-size: 12px; padding: 1px 4px; }
+  .leaflet-tooltip.streetlbl:before { display: none; }
+  .leaflet-tooltip.cullbl { background: rgba(255,244,180,.92); border: 1px solid #b89b00; font-size: 11px; padding: 1px 4px; }
+  .leaflet-tooltip.doorlbl { background: transparent; border: none; box-shadow: none; font-size: 11px; font-weight: 700; color: #111; text-shadow: 0 0 3px #fff, 0 0 3px #fff; }
+  .leaflet-tooltip.doorlbl:before { display: none; }
+  .legend { background: #fff; padding: 6px 8px; border-radius: 6px; font-size: 12px; line-height: 1.5; box-shadow: 0 1px 4px rgba(0,0,0,.3); max-width: 190px; }
+  .legend .sw { display: inline-block; width: 16px; height: 16px; border-radius: 50%; color: #fff; text-align: center; font-size: 10px; font-weight: 700; line-height: 16px; margin: 0 1px; }
+  .legend .dm { display: inline-block; width: 10px; height: 10px; background: #ffd400; border: 1.5px solid #222; transform: rotate(45deg); margin: 0 4px; }
+  .legend .ln { display: inline-block; width: 18px; height: 4px; background: #1565ff; vertical-align: middle; margin: 0 3px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Castor leaflet route</h1>
+  <p>15-leg walking round, about 399 doors in the village (estimate). Tap a house dot for its street, leg and estimated doors. Use the layers button to switch the route, dead ends and outlying homes.</p>
+</header>
+<div id="map"></div>
+<main>
+  <div class="note"><strong>Door counts are estimates.</strong> They come from Ordnance Survey address points per building, which include some annexes and flats, so they run slightly high. Street layout and names are from OpenStreetMap; buildings and address points from OS OpenMap Local and OS Open UPRN.</div>
+
+  <details open>
+    <summary>Route in order: 15 legs</summary>
+    <div class="tablewrap">
+    <table>
+      <thead><tr><th>Leg</th><th>Streets, in delivery order</th><th class="n">Buildings</th><th class="n">Est. doors</th><th>Cul-de-sacs and dead ends (in and out)</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Start at the west end of Peterborough Road (Ailsworth boundary); Carlton Court</td><td class="n">5</td><td class="n">~16</td><td>Carlton Court</td></tr>
+        <tr><td>2</td><td>Thorolds Way, up one side and back down the other</td><td class="n">14</td><td class="n">~28</td><td>None: it runs through to the west, so stop at the village boundary</td></tr>
+        <tr><td>3</td><td>Benams Close, off Thorolds Way</td><td class="n">11</td><td class="n">~23</td><td>Benams Close</td></tr>
+        <tr><td>4</td><td>Peterborough Road east to Manor Farm Lane, both sides</td><td class="n">9</td><td class="n">~10</td><td>None</td></tr>
+        <tr><td>5</td><td>Manor Farm Lane, with Old Pond Lane and Farm View as spurs</td><td class="n">15</td><td class="n">~22</td><td>Old Pond Lane, Farm View</td></tr>
+        <tr><td>6</td><td>The Green, with Port Lane as a spur</td><td class="n">12</td><td class="n">~22</td><td>Port Lane (dead end to the south)</td></tr>
+        <tr><td>7</td><td>Allotment Lane</td><td class="n">8</td><td class="n">~21</td><td>None</td></tr>
+        <tr><td>8</td><td>Berrystead loop, with its north spur</td><td class="n">15</td><td class="n">~25</td><td>Berrystead north spur (unnamed)</td></tr>
+        <tr><td>9</td><td>Green Farm Close, then Clay Lane down to Church Hill</td><td class="n">10</td><td class="n">~13</td><td>Green Farm Close</td></tr>
+        <tr><td>10</td><td>Church Hill east to the High Street and Stocks Hill junction</td><td class="n">15</td><td class="n">~15</td><td>None</td></tr>
+        <tr><td>11</td><td>Stocks Hill north, Silvester Road, St Kyneburgha Close</td><td class="n">29</td><td class="n">~66</td><td>Silvester Road (west end), St Kyneburgha Close (two short arms), Stocks Hill north end</td></tr>
+        <tr><td>12</td><td>High Street east, Samworths Close, the unnamed High Street spur</td><td class="n">23</td><td class="n">~28</td><td>Samworths Close (two arms), High Street spur</td></tr>
+        <tr><td>13</td><td>High Street south-east into Water Lane and Polls Yard, with The Limes</td><td class="n">7</td><td class="n">~8</td><td>The Limes</td></tr>
+        <tr><td>14</td><td>Peterborough Road westwards, both sides, with Splash Lane and the unnamed court on the south side</td><td class="n">57</td><td class="n">~87</td><td>Splash Lane (south end), unnamed south-side court</td></tr>
+        <tr><td>15</td><td>Back east along Peterborough Road to the Love's Hill and Ferry Hill south-side houses, Mill Lane by the village and the golf club area, then back to the start</td><td class="n">13</td><td class="n">~15</td><td>None</td></tr>
+        <tr><td></td><td><strong>Village total, legs 1 to 15</strong></td><td class="n"><strong>243</strong></td><td class="n"><strong>~399</strong></td><td></td></tr>
+      </tbody>
+    </table>
+    </div>
+  </details>
+
+  <details>
+    <summary>Totals</summary>
+    <div class="kv">
+      <div><strong>Village, legs 1 to 15:</strong> 243 residential buildings, about 399 doors (estimate)</div>
+      <div><strong>Outlying homes (toggleable layer):</strong> 29 buildings, about 48 doors (estimate)</div>
+      <div><strong>Whole parish plotted:</strong> 272 buildings, about 447 doors (estimate)</div>
+      <div><strong>2021 Census:</strong> 379 households (857 residents)</div>
+      <div>The village count is about 5% above the Census figure and the whole-parish count about 18% above, because address points include annexes, flats and some buildings that may not be occupied homes.</div>
+    </div>
+  </details>
+
+  <details>
+    <summary>Outlying homes (optional layer, about 48 doors)</summary>
+    <div class="tablewrap">
+    <table>
+      <thead><tr><th>Area</th><th class="n">Buildings</th><th class="n">Est. doors</th></tr></thead>
+      <tbody>
+        <tr><td>Milton Hall / Milton Park, off Stamford Lodge Road</td><td class="n">6</td><td class="n">~18</td></tr>
+        <tr><td>Ferry Drive / Milton Park lodges</td><td class="n">5</td><td class="n">~7</td></tr>
+        <tr><td>Kennels Drive</td><td class="n">4</td><td class="n">~6</td></tr>
+        <tr><td>King Henry Chase / Katharine Way / Park Farm Road</td><td class="n">3</td><td class="n">~6</td></tr>
+        <tr><td>Mill Lane south / Black Dike area</td><td class="n">3</td><td class="n">~3</td></tr>
+        <tr><td>North-west farms off Helpston Road / Castor Road</td><td class="n">5</td><td class="n">~5</td></tr>
+        <tr><td>Marholm Road, Heronry Drive and Stamford Lodge Road (one each)</td><td class="n">3</td><td class="n">~3</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p style="font-size:13px">These are spread over about 4 km, so they are best done by car. They are shown as grey dots.</p>
+  </details>
+
+  <details>
+    <summary>Distance and time</summary>
+    <div class="kv">
+      <div><strong>Walking, as planned:</strong> about 10.6 km (6.6 miles) along street centres, including the out-and-back to the far east end of Ferry Hill and the walk back to the start</div>
+      <div><strong>With the 4 far-east doors done by car:</strong> about 7.8 km (4.8 miles)</div>
+      <div><strong>Time on foot, village only:</strong> about 3 to 4 hours (estimate), allowing for crossing to doors and long drives</div>
+    </div>
+  </details>
+
+  <details>
+    <summary>Practical tips</summary>
+    <ul>
+      <li><strong>Start and parking:</strong> west end of Peterborough Road, by Carlton Court. Parking space there has not been checked on the ground.</li>
+      <li><strong>Peterborough Road:</strong> the main through road, so cross with care and do one side at a time.</li>
+      <li><strong>The A47:</strong> the dual carriageway runs north of the village. The route does not cross it.</li>
+      <li><strong>Long drives:</strong> many big detached houses on Love's Hill and Ferry Hill, Port Lane and the west end of Peterborough Road have long drives. Allow extra time.</li>
+      <li><strong>Thorolds Way</strong> is not a dead end; it carries on westwards. Stop at the village boundary.</li>
+      <li><strong>Outlying homes:</strong> do these by car, if at all.</li>
+    </ul>
+  </details>
+
+  <p style="font-size:12px;color:#666">Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors (ODbL). Buildings and address points: OS OpenMap Local and OS Open UPRN, &copy; Crown copyright and database right 2026. Census figures: ONS Census 2021.</p>
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script id="castor-data" type="application/json">{"buildings":[[52.5835,-0.3082,1,0,0],[52.583902,-0.311151,1,0,0],[52.583952,-0.309024,1,0,0],[52.584066,-0.310687,1,0,0],[52.584395,-0.310409,13,0,0],[52.584473,-0.311498,1,0,0],[52.580122,-0.324167,1,0,1],[52.581344,-0.307087,1,0,2],[52.580998,-0.300474,1,0,3],[52.581302,-0.300388,2,0,3],[52.580786,-0.300083,1,0,3],[52.581262,-0.300065,2,0,3],[52.57251,-0.32121,3,15,4],[52.572872,-0.316961,1,15,4],[52.574036,-0.315367,2,0,2],[52.574924,-0.3152,2,0,2],[52.574124,-0.314582,1,0,2],[52.572361,-0.313941,1,0,2],[52.574706,-0.304362,1,0,5],[52.557664,-0.33762,1,0,6],[52.557903,-0.33739,1,0,6],[52.558359,-0.338509,1,0,6],[52.568325,-0.336229,1,15,7],[52.568398,-0.33565,1,15,7],[52.56885,-0.334541,1,15,8],[52.568843,-0.33404,1,15,8],[52.568926,-0.33293,1,15,8],[52.570195,-0.338755,1,14,9],[52.570027,-0.338319,2,14,9],[52.57074,-0.338513,1,13,10],[52.570901,-0.338433,1,13,10],[52.569759,-0.338447,2,14,9],[52.570378,-0.33835,2,13,10],[52.570146,-0.337857,2,14,9],[52.569368,-0.337473,2,14,9],[52.569286,-0.336163,1,14,9],[52.569427,-0.332114,1,15,8],[52.569586,-0.331282,1,15,8],[52.569742,-0.330199,1,15,8],[52.569815,-0.329016,1,15,8],[52.570079,-0.327988,1,15,8],[52.570156,-0.327085,1,15,8],[52.57355,-0.340133,2,12,11],[52.574133,-0.340067,1,12,12],[52.574833,-0.339982,1,12,12],[52.573737,-0.339994,1,12,11],[52.574776,-0.339733,1,12,12],[52.573149,-0.339735,1,12,13],[52.57366,-0.339687,1,12,11],[52.574019,-0.339599,1,12,11],[52.57471,-0.339544,1,12,12],[52.574241,-0.339458,1,12,12],[52.573691,-0.339302,1,12,11],[52.574175,-0.33921,1,12,12],[52.574661,-0.339206,1,12,12],[52.574639,-0.338971,1,12,12],[52.573668,-0.338978,1,12,11],[52.57435,-0.338878,2,12,12],[52.573655,-0.338698,1,12,11],[52.570792,-0.340282,1,14,9],[52.569344,-0.340292,1,14,14],[52.57103,-0.339992,1,14,9],[52.570274,-0.339932,2,14,9],[52.570437,-0.339971,1,14,14],[52.57074,-0.339797,1,14,9],[52.570639,-0.339668,1,14,9],[52.570242,-0.339565,4,14,9],[52.570952,-0.339523,1,13,15],[52.571066,-0.339342,1,13,15],[52.570518,-0.339363,1,14,9],[52.570068,-0.339335,2,14,9],[52.571181,-0.339205,1,13,15],[52.570361,-0.339059,1,14,9],[52.570899,-0.33895,1,13,15],[52.573972,-0.342021,4,11,16],[52.574544,-0.341822,2,11,17],[52.574244,-0.341568,5,11,17],[52.574504,-0.341499,2,11,17],[52.573479,-0.341479,1,10,18],[52.573612,-0.341341,2,11,19],[52.574437,-0.341236,2,11,17],[52.573843,-0.3412,4,11,19],[52.574093,-0.341057,2,11,17],[52.573419,-0.341083,1,11,19],[52.574739,-0.34093,2,11,19],[52.573569,-0.340841,1,11,19],[52.574414,-0.340853,2,11,17],[52.573811,-0.340788,2,11,19],[52.574041,-0.340572,1,11,19],[52.573331,-0.34057,3,12,11],[52.573671,-0.340424,1,12,11],[52.57421,-0.340433,1,11,19],[52.572949,-0.340274,1,12,13],[52.574404,-0.34016,2,12,12],[52.574694,-0.340297,1,11,19],[52.573821,-0.340256,1,12,11],[52.573723,-0.340304,1,12,11],[52.57496,-0.343932,1,8,20],[52.57344,-0.343886,1,10,18],[52.574588,-0.34368,1,9,21],[52.573114,-0.343706,1,10,18],[52.573257,-0.343598,1,10,18],[52.573597,-0.343496,1,10,18],[52.57373,-0.343373,1,10,18],[52.573359,-0.343225,1,10,18],[52.574455,-0.343124,2,11,17],[52.574634,-0.343059,2,11,17],[52.573023,-0.342972,1,10,18],[52.57401,-0.342846,1,11,16],[52.574683,-0.342732,2,11,17],[52.574357,-0.342582,2,11,17],[52.573841,-0.342336,9,11,16],[52.574634,-0.342424,2,11,17],[52.572926,-0.342474,1,10,18],[52.574112,-0.342414,5,11,16],[52.573482,-0.34235,1,10,18],[52.574299,-0.342289,2,11,16],[52.574575,-0.342116,2,11,17],[52.569439,-0.345748,1,6,22],[52.569549,-0.341465,2,14,14],[52.569769,-0.341117,1,14,14],[52.570165,-0.345603,1,6,22],[52.569981,-0.340799,1,14,14],[52.570141,-0.34069,1,14,14],[52.570431,-0.340871,1,14,23],[52.570743,-0.340682,1,14,23],[52.570891,-0.340927,1,14,23],[52.570984,-0.34054,1,14,9],[52.571033,-0.342766,1,14,9],[52.571108,-0.341022,1,14,9],[52.571134,-0.342246,3,14,9],[52.571246,-0.341239,2,14,9],[52.574887,-0.345765,3,8,24],[52.57511,-0.345638,4,8,24],[52.574014,-0.345679,3,5,25],[52.574435,-0.34559,4,7,26],[52.574666,-0.345345,1,9,27],[52.573622,-0.345266,8,6,28],[52.574322,-0.345181,2,9,21],[52.574178,-0.345171,5,7,26],[52.573442,-0.345258,1,6,28],[52.57478,-0.345193,1,9,27],[52.574713,-0.344871,1,9,27],[52.575008,-0.344771,2,8,24],[52.573893,-0.344739,3,9,21],[52.574379,-0.344751,1,9,27],[52.573443,-0.344727,1,10,18],[52.574091,-0.344732,1,9,21],[52.573728,-0.344539,1,10,18],[52.574159,-0.344464,1,9,21],[52.574788,-0.344425,1,8,24],[52.574554,-0.344405,1,9,21],[52.573625,-0.344233,1,10,18],[52.574819,-0.344114,1,8,20],[52.571258,-0.341474,1,14,9],[52.57135,-0.342268,2,14,9],[52.57135,-0.341618,1,14,9],[52.571407,-0.341823,1,14,9],[52.571574,-0.342849,2,14,9],[52.571497,-0.342469,1,14,9],[52.571509,-0.340786,1,14,9],[52.571549,-0.34108,2,14,9],[52.571673,-0.34348,3,14,9],[52.571636,-0.340899,1,14,9],[52.571633,-0.341327,2,14,9],[52.571717,-0.342165,1,14,9],[52.571758,-0.341219,1,11,19],[52.57183,-0.342559,1,14,9],[52.571882,-0.341097,1,11,19],[52.571909,-0.344312,1,14,9],[52.571935,-0.34229,2,14,9],[52.572037,-0.343821,8,14,9],[52.572389,-0.344545,2,14,9],[52.57229,-0.341347,1,11,19],[52.572512,-0.345028,1,14,9],[52.57243,-0.346875,2,6,22],[52.572508,-0.345352,1,14,9],[52.572637,-0.347502,1,6,22],[52.572686,-0.346511,1,6,22],[52.572732,-0.345314,2,14,9],[52.572693,-0.345124,1,14,9],[52.572765,-0.345726,1,14,9],[52.572814,-0.347289,1,6,22],[52.572848,-0.345915,1,14,9],[52.572916,-0.346222,1,6,22],[52.573162,-0.347158,1,4,29],[52.573072,-0.346497,1,6,22],[52.573056,-0.345996,2,6,22],[52.573159,-0.346877,1,4,29],[52.573185,-0.344899,1,14,9],[52.573318,-0.34606,1,4,29],[52.573341,-0.347726,1,4,29],[52.573369,-0.344582,1,10,18],[52.573436,-0.348106,1,4,29],[52.573477,-0.348415,1,4,29],[52.574332,-0.347866,1,4,29],[52.573982,-0.347894,1,5,30],[52.573862,-0.347648,1,5,30],[52.574156,-0.347519,2,5,30],[52.573859,-0.347471,1,5,30],[52.573732,-0.347416,1,4,29],[52.574009,-0.347288,1,5,30],[52.573665,-0.347124,2,4,29],[52.573943,-0.347069,2,5,30],[52.57423,-0.346955,2,5,31],[52.574434,-0.3468,1,5,31],[52.573722,-0.346635,2,5,25],[52.574612,-0.346646,1,7,26],[52.574126,-0.346634,1,5,31],[52.574943,-0.346515,1,7,26],[52.574386,-0.34658,1,5,31],[52.574528,-0.346413,4,7,26],[52.57433,-0.34645,1,5,31],[52.574805,-0.346299,3,7,26],[52.573618,-0.346285,2,5,25],[52.574281,-0.346112,1,7,26],[52.574631,-0.346114,2,7,26],[52.573847,-0.345966,1,5,25],[52.575069,-0.34592,2,8,24],[52.573513,-0.34589,2,6,28],[52.575205,-0.344041,2,8,20],[52.575111,-0.343734,1,8,20],[52.575247,-0.348983,3,2,32],[52.575186,-0.344602,1,8,24],[52.575274,-0.348333,2,2,32],[52.575261,-0.343581,1,8,20],[52.575315,-0.345468,1,8,24],[52.575451,-0.344917,2,8,24],[52.575442,-0.348164,2,3,33],[52.575554,-0.345223,2,8,24],[52.575441,-0.344253,1,8,20],[52.575601,-0.347981,3,3,33],[52.575751,-0.347724,2,3,33],[52.575788,-0.348476,2,3,33],[52.575918,-0.347482,2,3,33],[52.575901,-0.34822,2,3,33],[52.57604,-0.347226,2,3,33],[52.57606,-0.347949,2,3,33],[52.576238,-0.347219,2,3,33],[52.576291,-0.347778,2,3,33],[52.57634,-0.347466,2,3,33],[52.574063,-0.350474,5,1,34],[52.573825,-0.350202,5,1,35],[52.573617,-0.350062,2,1,35],[52.574586,-0.349982,2,2,32],[52.573784,-0.349835,2,1,35],[52.574609,-0.349641,2,2,32],[52.574294,-0.349609,2,2,32],[52.574667,-0.349344,2,2,32],[52.574345,-0.349415,1,2,32],[52.574413,-0.349177,2,2,32],[52.574063,-0.34919,2,1,34],[52.574844,-0.349116,2,2,32],[52.575022,-0.349006,2,2,32],[52.574544,-0.348876,2,2,32],[52.574712,-0.348678,2,2,32],[52.574918,-0.348582,2,2,32],[52.575096,-0.348472,2,2,32],[52.571726,-0.340217,1,14,9],[52.571521,-0.339694,1,14,9],[52.571894,-0.339414,1,14,9],[52.571445,-0.341998,2,14,9],[52.573121,-0.343514,1,10,18],[52.588807,-0.288347,2,0,36],[52.58878,-0.287123,2,0,36],[52.588883,-0.287384,2,0,36],[52.588902,-0.318163,1,0,37],[52.592163,-0.300972,1,0,38],[52.59554,-0.32095,1,0,38],[52.596105,-0.320825,1,0,38],[52.596667,-0.320508,1,0,38],[52.591358,-0.286934,1,0,38]],"names":["Milton Hall / Stamford Lodge Road","Marholm Road","Ferry Drive / Milton Park lodges","Kennels Drive","Ferry Hill / golf club area (east)","Heronry Drive","Mill Lane south / Black Dike area","Mill Lane (by the village)","Love's Hill / Ferry Hill (south side houses)","Peterborough Road (middle/east)","Water Lane / Polls Yard","High Street","Samworths Close","High Street unnamed spur","Splash Lane","The Limes","St Kyneburgha Close","Silvester Road","Church Hill","Stocks Hill","Berrystead north spur (unnamed)","Clay Lane","Port Lane","Peterborough Road unnamed court (south)","Berrystead","Manor Farm Lane","Allotment Lane","Green Farm Close","The Green","Peterborough Road (west section)","Farm View","Old Pond Lane","Thorolds Way","Benams Close","Peterborough Road (west, Ailsworth end)","Carlton Court","King Henry Chase / Katharine Way / Park Farm Road","Stamford Lodge Road","North-west farms off Helpston Road / Castor Road"],"route":[[52.575545,-0.352986],[52.575473,-0.352944],[52.5751,-0.351999],[52.574924,-0.351592],[52.574535,-0.35084],[52.574305,-0.35042],[52.574256,-0.350171],[52.574184,-0.35013],[52.573999,-0.349768],[52.57369,-0.350192],[52.573999,-0.349768],[52.57412,-0.350029],[52.574184,-0.35013],[52.574256,-0.350171],[52.574475,-0.34972],[52.574532,-0.349275],[52.57461,-0.349081],[52.574822,-0.348837],[52.574965,-0.348772],[52.575207,-0.348719],[52.575469,-0.348797],[52.57568,-0.349129],[52.575802,-0.349493],[52.57568,-0.349129],[52.575561,-0.348942],[52.575469,-0.348797],[52.575783,-0.348092],[52.57609,-0.347579],[52.575783,-0.348092],[52.575739,-0.348182],[52.575469,-0.348797],[52.575342,-0.348743],[52.575207,-0.348719],[52.575091,-0.348738],[52.574965,-0.348772],[52.574822,-0.348837],[52.574716,-0.348944],[52.57461,-0.349081],[52.574532,-0.349275],[52.574508,-0.349527],[52.574475,-0.34972],[52.574432,-0.349855],[52.574256,-0.350171],[52.574184,-0.35013],[52.57412,-0.350029],[52.573999,-0.349768],[52.573925,-0.349593],[52.573789,-0.34892],[52.573704,-0.347919],[52.573663,-0.347581],[52.573417,-0.34672],[52.573861,-0.34629],[52.573943,-0.34642],[52.574011,-0.346727],[52.574165,-0.34681],[52.574056,-0.346785],[52.574011,-0.346727],[52.573834,-0.34694],[52.573836,-0.347103],[52.574069,-0.347699],[52.573836,-0.347103],[52.573834,-0.34694],[52.573877,-0.34685],[52.574011,-0.346727],[52.573991,-0.34658],[52.573943,-0.34642],[52.573861,-0.34629],[52.57415,-0.345748],[52.574283,-0.34561],[52.57443,-0.345841],[52.574448,-0.34587],[52.574773,-0.34661],[52.574448,-0.34587],[52.57443,-0.345841],[52.574283,-0.34561],[52.574068,-0.345028],[52.574234,-0.344727],[52.574544,-0.345025],[52.574698,-0.345063],[52.574634,-0.345021],[52.574544,-0.345025],[52.574471,-0.344969],[52.574234,-0.344727],[52.574622,-0.344151],[52.574694,-0.344178],[52.574894,-0.344289],[52.57491,-0.344185],[52.575371,-0.34371],[52.57491,-0.344185],[52.574894,-0.344289],[52.574803,-0.344248],[52.574694,-0.344178],[52.574622,-0.344151],[52.574694,-0.344178],[52.574803,-0.344248],[52.574894,-0.344289],[52.57505,-0.344519],[52.575234,-0.344881],[52.575246,-0.345087],[52.574964,-0.345437],[52.575013,-0.34573],[52.574964,-0.345437],[52.574554,-0.345718],[52.574448,-0.34587],[52.574283,-0.34561],[52.574162,-0.34532],[52.574068,-0.345028],[52.573809,-0.345171],[52.573736,-0.345085],[52.573372,-0.34411],[52.57334,-0.343772],[52.573476,-0.34325],[52.573465,-0.343058],[52.573284,-0.342357],[52.573295,-0.341191],[52.573653,-0.341074],[52.574206,-0.340773],[52.574416,-0.34165],[52.57455,-0.342885],[52.574448,-0.341988],[52.574215,-0.342056],[52.573967,-0.342302],[52.574013,-0.342418],[52.573902,-0.342171],[52.573854,-0.341981],[52.573902,-0.342171],[52.573967,-0.342302],[52.574013,-0.342418],[52.573967,-0.342302],[52.574215,-0.342056],[52.574448,-0.341988],[52.57455,-0.342885],[52.574448,-0.341988],[52.574416,-0.34165],[52.574206,-0.340773],[52.57442,-0.340617],[52.574743,-0.340575],[52.57442,-0.340617],[52.573653,-0.341074],[52.573384,-0.341173],[52.573295,-0.341191],[52.573517,-0.3404],[52.573915,-0.339913],[52.574175,-0.339844],[52.574522,-0.33961],[52.574644,-0.339974],[52.574435,-0.33917],[52.574522,-0.33961],[52.574175,-0.339844],[52.573915,-0.339913],[52.573856,-0.339517],[52.573944,-0.338731],[52.573302,-0.336586],[52.572788,-0.335189],[52.572422,-0.336015],[52.57121,-0.337418],[52.570921,-0.338004],[52.570401,-0.338718],[52.570145,-0.339081],[52.57019,-0.339021],[52.570401,-0.338718],[52.570921,-0.338004],[52.571158,-0.338807],[52.571141,-0.338926],[52.570813,-0.339278],[52.571141,-0.338926],[52.571158,-0.338807],[52.571137,-0.33866],[52.570921,-0.338004],[52.570401,-0.338718],[52.57019,-0.339021],[52.570145,-0.339081],[52.570661,-0.339947],[52.570404,-0.340237],[52.569986,-0.340519],[52.56922,-0.341699],[52.569844,-0.340701],[52.569986,-0.340519],[52.570128,-0.340395],[52.570404,-0.340237],[52.570661,-0.339947],[52.570385,-0.3395],[52.570145,-0.339081],[52.569922,-0.338559],[52.569572,-0.337303],[52.569508,-0.336612],[52.570636,-0.328586],[52.570885,-0.32775],[52.570784,-0.327577],[52.57093,-0.326494],[52.570962,-0.324899],[52.571041,-0.324144],[52.571422,-0.321872],[52.571451,-0.321369],[52.571557,-0.320597],[52.571626,-0.320418],[52.571716,-0.31975],[52.57172,-0.318776],[52.57178,-0.317933],[52.571937,-0.316997],[52.572007,-0.316832],[52.57215,-0.316148],[52.572109,-0.31643],[52.572007,-0.316832],[52.571937,-0.316997],[52.57178,-0.317933],[52.571754,-0.318627],[52.57172,-0.318776],[52.571693,-0.319397],[52.571716,-0.31975],[52.571626,-0.320418],[52.571557,-0.320597],[52.571422,-0.321872],[52.571273,-0.322792],[52.571041,-0.324144],[52.570962,-0.324899],[52.570963,-0.325667],[52.57093,-0.326494],[52.570784,-0.327577],[52.570812,-0.327665],[52.570885,-0.32775],[52.57073,-0.328228],[52.570636,-0.328586],[52.57044,-0.329951],[52.569523,-0.336405],[52.569508,-0.336612],[52.569524,-0.337069],[52.569572,-0.337303],[52.569713,-0.33774],[52.569922,-0.338559],[52.570034,-0.338864],[52.570145,-0.339081],[52.570385,-0.3395],[52.570661,-0.339947],[52.571118,-0.340476],[52.571433,-0.341158],[52.571519,-0.341479],[52.571679,-0.342639],[52.571745,-0.342872],[52.571921,-0.34322],[52.572453,-0.343982],[52.572726,-0.344842],[52.573285,-0.346282],[52.573417,-0.34672],[52.573663,-0.347581],[52.573789,-0.34892],[52.573858,-0.349315],[52.573925,-0.349593],[52.573999,-0.349768],[52.57412,-0.350029],[52.574184,-0.35013],[52.574256,-0.350171],[52.574267,-0.350318],[52.574305,-0.35042],[52.574924,-0.351592],[52.575473,-0.352944],[52.575545,-0.352986]],"culs":[["Carlton Court",52.57369,-0.350192],["Benams Close",52.57609,-0.347579],["Old Pond Lane",52.574156,-0.34681],["Farm View",52.574069,-0.347699],["Port Lane",52.570872,-0.348601],["Green Farm Close",52.574689,-0.345064],["Berrystead north spur",52.57538,-0.343695],["Silvester Road (west end)",52.57455,-0.342885],["St Kyneburgha Close (SW arm)",52.574013,-0.342403],["St Kyneburgha Close (SE arm)",52.573863,-0.341996],["Stocks Hill (north end)",52.574752,-0.340575],["Samworths Close (north arm)",52.574644,-0.339974],["Samworths Close (east arm)",52.574426,-0.339171],["High Street spur",52.573333,-0.340038],["The Limes",52.570822,-0.339277],["Splash Lane (south end)",52.56922,-0.341699],["Peterborough Road south court",52.571148,-0.342585]],"legs":[[1,52.575499,-0.352899],[2,52.575598,-0.348999],[3,52.576046,-0.347595],[4,52.573417,-0.34675],[5,52.574001,-0.346698],[6,52.573504,-0.345197],[7,52.574504,-0.346],[8,52.5753,-0.3451],[9,52.574004,-0.344293],[10,52.573304,-0.341205],[11,52.574496,-0.342193],[12,52.573702,-0.3388],[13,52.570702,-0.338396],[14,52.571998,-0.342996],[15,52.575499,-0.352899]],"start":[52.575518,-0.352957],"labels":[["A47",52.579922,-0.343184],["Peterborough Road",52.576247,-0.362744],["Mill Lane",52.565637,-0.334929],["Love's Hill",52.570636,-0.328586],["Ferry Hill",52.571626,-0.320418],["Marholm Road",52.578128,-0.326235],["The Green",52.573582,-0.345622],["Manor Farm Lane",52.573861,-0.34629],["Silvester Road",52.574416,-0.34165],["St Kyneburgha Close",52.574215,-0.342056],["Benams Close",52.575783,-0.348092],["High Street",52.573856,-0.339517],["The Limes",52.571158,-0.338807],["Water Lane",52.57121,-0.337418],["Stocks Hill",52.572063,-0.341178],["Allotment Lane",52.574283,-0.34561],["Samworths Close",52.574175,-0.339844],["Thorolds Way",52.57461,-0.349081],["Church Hill",52.573342,-0.343904],["Old Pond Lane",52.573943,-0.34642],["Farm View",52.573834,-0.34694],["Green Farm Close",52.574544,-0.345025],["Carlton Court",52.573999,-0.349768],["Berrystead",52.575373,-0.345141],["Clay Lane",52.574068,-0.345028],["Port Lane",52.57263,-0.347045],["Splash Lane",52.570128,-0.340395]]}</script>
+<script>
+(function () {
+  var D = JSON.parse(document.getElementById('castor-data').textContent);
+  var map = L.map('map', { zoomControl: true }).setView([52.5738, -0.3435], 15);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+  }).addTo(map);
+
+  function colour(leg) { return 'hsl(' + (((leg - 1) * 24) % 360) + ',70%,40%)'; }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function doors(n) { return 'about ' + n + (n === 1 ? ' door' : ' doors'); }
+
+  var village = L.layerGroup(), outlying = L.layerGroup(), route = L.layerGroup(), culs = L.layerGroup(), starts = L.layerGroup();
+  var streetTips = [];   // tooltips shown from zoom 17
+  var doorTips = [];     // "xN" labels for multi-door buildings, shown from zoom 18
+  var villageBounds = [];
+
+  D.buildings.forEach(function (b) {
+    var lat = b[0], lng = b[1], n = b[2], leg = b[3], street = D.names[b[4]];
+    var out = leg === 0;
+    var size = n > 1 ? 22 : 18;
+    var html = '<div class="pin' + (n > 1 ? ' multi' : '') + '" style="width:' + size + 'px;height:' + size + 'px;line-height:' + (size - 3) + 'px;font-size:' + (n > 9 && leg > 9 ? 9 : 11) + 'px;background:' + (out ? '#6b6b6b' : colour(leg)) + '">' + (out ? '' : leg) + '</div>';
+    var m = L.marker([lat, lng], { icon: L.divIcon({ className: '', html: html, iconSize: [size, size], iconAnchor: [size / 2, size / 2] }), keyboard: false });
+    var pop = '<strong>' + esc(street) + '</strong><br>' + (out ? 'Outlying home (optional layer)' : 'Route leg ' + leg + ' of 15') + '<br>' + doors(n) + ' (estimate)' + (n > 1 ? '<br>Several address points in this building' : '');
+    m.bindPopup(pop);
+    if (n > 1) {
+      m.bindTooltip('&times;' + n, { permanent: true, direction: 'right', offset: [size / 2 - 2, 0], className: 'doorlbl' });
+      doorTips.push(m);
+    }
+    m.addTo(out ? outlying : village);
+    if (!out) villageBounds.push([lat, lng]);
+  });
+
+  L.polyline(D.route, { color: '#1565ff', weight: 4, opacity: 0.75, lineJoin: 'round' }).addTo(route);
+
+  D.legs.forEach(function (a) {
+    var off = a[0] === 1 ? [-14, -16] : (a[0] === 15 ? [16, -16] : [0, -18]);
+    var m = L.marker([a[1], a[2]], { icon: L.divIcon({ className: '', html: '<div class="legstart" style="width:26px;height:26px;line-height:21px;font-size:13px;background:' + colour(a[0]) + '">' + a[0] + '</div>', iconSize: [26, 26], iconAnchor: [13 - off[0], 13 - off[1]] }), zIndexOffset: 500 });
+    m.bindPopup('<strong>Leg ' + a[0] + ' starts here</strong>');
+    m.addTo(starts);
+  });
+
+  var star = L.marker(D.start, { icon: L.divIcon({ className: '', html: '<div class="startmk">&#9733;</div>', iconSize: [30, 30], iconAnchor: [15, 15] }), zIndexOffset: 1000 });
+  star.bindPopup('<strong>Start / park</strong><br>West end of Peterborough Road, by Carlton Court');
+  star.bindTooltip('Start / park here', { permanent: true, direction: 'right', offset: [14, 0] });
+  star.addTo(starts);
+
+  D.culs.forEach(function (c) {
+    var m = L.marker([c[1], c[2]], { icon: L.divIcon({ className: '', html: '<div class="cul"></div>', iconSize: [16, 16], iconAnchor: [8, 8] }), zIndexOffset: 300 });
+    m.bindPopup('<strong>Cul-de-sac / dead end</strong><br>' + esc(c[0]) + '<br>Go in and come back out the same way.');
+    m.bindTooltip(esc(c[0]), { permanent: true, direction: 'top', offset: [0, -8], className: 'cullbl' });
+    streetTips.push(m);
+    m.addTo(culs);
+  });
+
+  // Street-name labels (permanent tooltips on invisible markers), shown only at street zoom
+  D.labels.forEach(function (l) {
+    var m = L.marker([l[1], l[2]], { icon: L.divIcon({ className: '', html: '', iconSize: [0, 0] }), interactive: false, keyboard: false });
+    m.bindTooltip(esc(l[0]), { permanent: true, direction: 'center', className: 'streetlbl' });
+    streetTips.push(m);
+    m.addTo(village);
+  });
+
+  village.addTo(map); route.addTo(map); culs.addTo(map); starts.addTo(map); outlying.addTo(map);
+
+  L.control.layers(null, {
+    'Houses by leg (1 to 15)': village,
+    'Walking route': route,
+    'Leg starts and start point': starts,
+    'Cul-de-sacs and dead ends': culs,
+    'Outlying homes (~48 doors)': outlying
+  }, { collapsed: true, position: 'topright' }).addTo(map);
+
+  var legend = L.control({ position: 'bottomleft' });
+  legend.onAdd = function () {
+    var d = L.DomUtil.create('div', 'legend');
+    var sw = '';
+    for (var i = 1; i <= 15; i++) sw += '<span class="sw" style="background:' + colour(i) + '">' + i + '</span>';
+    d.innerHTML = '<div>' + sw + '</div><div>Number = route leg of each house</div><div><span class="ln"></span>Walking route &nbsp;<span style="color:#e0007a;font-size:16px">&#9733;</span> Start</div><div><span class="dm"></span>Cul-de-sac / dead end</div><div><span class="sw" style="background:#6b6b6b"></span> Outlying home</div>';
+    L.DomEvent.disableClickPropagation(d);
+    return d;
+  };
+  if (window.innerWidth >= 600) legend.addTo(map);
+
+  function syncLabels() {
+    var z = map.getZoom();
+    streetTips.forEach(function (m) { var t = m.getTooltip(); if (!t) return; var el = t.getElement(); if (el) el.style.display = z >= 17 ? '' : 'none'; });
+    doorTips.forEach(function (m) { var t = m.getTooltip(); if (!t) return; var el = t.getElement(); if (el) el.style.display = z >= 18 ? '' : 'none'; });
+  }
+  map.on('zoomend overlayadd', syncLabels);
+  map.on('layeradd', function () { setTimeout(syncLabels, 0); });
+
+  var vb = L.latLngBounds(villageBounds).pad(0.05);
+  var userMoved = false;
+  function fitVillage() { if (userMoved) return; map.invalidateSize(); map.fitBounds(vb, { animate: false }); syncLabels(); }
+  map.on('dragstart zoomstart', function () { userMoved = true; });
+  fitVillage();
+  window.addEventListener('load', fitVillage);
+  window.addEventListener('resize', fitVillage);
+  [250, 1000, 2500].forEach(function (t) { setTimeout(fitVillage, t); });
+})();
+</script>
+</body>
+</html>
