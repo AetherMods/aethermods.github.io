@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wansford leaflet route</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin=""></script>
+<style>
+  html,body{margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#1c1c1e;background:#f6f6f4}
+  header{padding:10px 14px;background:#fff;border-bottom:1px solid #ddd}
+  header h1{margin:0;font-size:19px}
+  header p{margin:2px 0 0;font-size:13px;color:#555}
+  #map{width:100%;height:calc(100dvh - 150px);min-height:340px}
+  .panel{padding:14px;max-width:900px;margin:0 auto;background:#fff}
+  .panel h2{font-size:17px;margin:14px 0 6px}
+  table{border-collapse:collapse;width:100%;font-size:14px}
+  th,td{padding:6px 6px;border-bottom:1px solid #e5e5e5;text-align:left;vertical-align:top}
+  td.num,th.num{text-align:right;white-space:nowrap}
+  tr.total td{font-weight:700;border-top:2px solid #bbb}
+  .sw{display:inline-block;width:20px;height:20px;border-radius:50%;color:#fff;font-size:11px;font-weight:700;text-align:center;line-height:20px}
+  .note{font-size:13.5px;line-height:1.45;color:#333}
+  .bldg{width:22px;height:22px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 3px rgba(0,0,0,.5);color:#fff;font-size:11px;font-weight:700;text-align:center;line-height:18px;box-sizing:border-box}
+  .bldg.multi{box-shadow:0 0 0 2px rgba(0,0,0,.35)}
+  .legstart{width:28px;height:28px;border-radius:6px;border:2.5px solid #111;color:#fff;font-size:14px;font-weight:800;text-align:center;line-height:24px;box-sizing:border-box;box-shadow:0 0 4px rgba(0,0,0,.5)}
+  .cul{width:20px;height:20px;background:#111;color:#fff;font-size:12px;font-weight:800;text-align:center;line-height:18px;border:1.5px solid #fff;box-sizing:border-box;box-shadow:0 0 3px rgba(0,0,0,.6)}
+  .outl{width:12px;height:12px;background:#8a8a8a;border:1.5px solid #fff;transform:rotate(45deg);box-sizing:border-box;box-shadow:0 0 2px rgba(0,0,0,.5)}
+  .startlbl{background:#111;color:#fff;border:0;font-weight:700;font-size:12px;padding:2px 6px;border-radius:4px}
+  .startlbl:before{display:none}
+  .leglbl{background:rgba(255,255,255,.88);border:1px solid #999;font-size:11px;font-weight:600;padding:1px 4px;color:#111;box-shadow:none}
+  .leglbl:before{display:none}
+  .legend{background:#fff;padding:6px 8px;font-size:12px;line-height:1.5;border-radius:4px;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+  .arrow{font-size:16px;line-height:16px;text-align:center;color:#111;text-shadow:0 0 2px #fff,0 0 3px #fff;font-weight:700}
+  details{margin-top:10px}
+  summary{font-weight:600;cursor:pointer}
+  @media (max-width:600px){header h1{font-size:17px}#map{height:calc(100dvh - 130px)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Wansford leaflet route</h1>
+  <p>Door-to-door walking round · 17 numbered legs · tap a marker for street and doors</p>
+</header>
+<div id="map"></div>
+<section class="panel">
+  <details open>
+    <summary>Street list in walking order, totals and notes</summary>
+    <h2>Walking order</h2>
+    <table id="legs"><thead><tr><th>Leg</th><th>Street</th><th class="num">Doors</th><th class="num">Buildings</th><th>Notes</th></tr></thead><tbody></tbody></table>
+    <h2>Totals</h2>
+    <p class="note"><b>374</b> doors on the walking round, plus <b>22</b> outlying doors best done by car (6 at the south end of Elton Road, 16 on Thackers Close and Old North Road north of the A47 interchange), giving <b>396</b> in all. The 2021 Census recorded <b>219</b> households in Wansford civil parish.<br>
+    <b>All door counts on this page are estimates</b> from OS address points. They can include annexes, holiday lets and empty homes, which the census (occupied households only) leaves out, and some address points could not be matched to a building.</p>
+    <h2>South of the river</h2>
+    <p class="note">Legs 2–5 (Bridge End south, London Road, Chapel Court and Elton Road) are across the old bridge on the south bank of the Nene. They are in <b>Sibson-cum-Stibbington parish</b>, not Wansford parish, but they are clearly part of the same village, so they are included. This is the main reason the door count is above the census figure for the parish.</p>
+    <h2>Distance, time and parking</h2>
+    <p class="note">Estimated walking distance about <b>10.1 km</b>, about <b>3¾ hours</b> (estimate: 4.5 km/h walking plus 15 seconds per door, including the return to the start). Doing quiet streets from one side only would be shorter.<br>
+    Start and finish at the village sign on Bridge End, by St Mary's Church. <b>Parking is roadside only</b>; the car parks by the Haycock appear to be for customers.</p>
+    <p class="note" style="color:#666">Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors (ODbL) · Address points and buildings © Crown copyright, OS Open UPRN and OS OpenMap Local (OGL) · Census 2021 (ONS).</p>
+  </details>
+</section>
+<script id="data" type="application/json">{"start":[52.580762,-0.417097],"returnline":[[52.579897,-0.420804],[52.580762,-0.417097]],"legs":[{"n":1,"name":"Bridge End (north side) & Old Bridge","street":"Bridge End","doors":25,"bldgs":7,"dist":560,"cul":false,"south":false,"line":[[52.580762,-0.417097],[52.58074,-0.417019],[52.580775,-0.416866],[52.580893,-0.416943],[52.580893,-0.416943],[52.580893,-0.416943],[52.580775,-0.416866],[52.580711,-0.416826],[52.580623,-0.416787],[52.580449,-0.416706],[52.580317,-0.416631],[52.580252,-0.416581],[52.580192,-0.416519],[52.580127,-0.416436],[52.580018,-0.416253],[52.579861,-0.415987],[52.579395,-0.41517],[52.579292,-0.414996]],"blds":[{"ll":[52.580641,-0.416449],"doors":17,"street":"Bridge End"},{"ll":[52.580338,-0.416994],"doors":1,"street":"Bridge End"},{"ll":[52.580229,-0.416819],"doors":2,"street":"Bridge End"},{"ll":[52.579935,-0.417068],"doors":1,"street":"Bridge End"},{"ll":[52.57971,-0.417437],"doors":2,"street":"Bridge End"},{"ll":[52.579365,-0.417226],"doors":1,"street":"Old Bridge"},{"ll":[52.579964,-0.413908],"doors":1,"street":"Old Bridge"}],"cul_at":null,"start":[52.580893,-0.416943],"mid":[52.580252,-0.416581]},{"n":2,"name":"Bridge End (south side)","street":"Bridge End","doors":23,"bldgs":5,"dist":430,"cul":false,"south":true,"line":[[52.579292,-0.414996],[52.579292,-0.414996],[52.579205,-0.414851],[52.579156,-0.414778],[52.579078,-0.414684],[52.579009,-0.414618],[52.578905,-0.414527],[52.578905,-0.414527],[52.578905,-0.414527],[52.578369,-0.414035],[52.57818,-0.413861]],"blds":[{"ll":[52.578524,-0.414538],"doors":11,"street":"Bridge End"},{"ll":[52.578423,-0.415096],"doors":4,"street":"Bridge End"},{"ll":[52.57816,-0.41477],"doors":1,"street":"Bridge End"},{"ll":[52.577766,-0.414902],"doors":1,"street":"Bridge End"},{"ll":[52.578104,-0.414108],"doors":6,"street":"Bridge End"}],"cul_at":null,"start":[52.578905,-0.414527],"mid":[52.578369,-0.414035]},{"n":3,"name":"London Road","street":"London Road","doors":19,"bldgs":4,"dist":280,"cul":true,"south":true,"line":[[52.57818,-0.413861],[52.57818,-0.413861],[52.57818,-0.413861],[52.57818,-0.413861],[52.578226,-0.413659],[52.578313,-0.413107],[52.578336,-0.412958],[52.578352,-0.412812],[52.578363,-0.41264],[52.578366,-0.412499]],"blds":[{"ll":[52.578109,-0.413431],"doors":7,"street":"London Road"},{"ll":[52.578092,-0.412396],"doors":1,"street":"London Road"},{"ll":[52.578284,-0.412726],"doors":10,"street":"London Road"},{"ll":[52.57906,-0.412849],"doors":1,"street":"London Road"}],"cul_at":[52.578344,-0.412106],"start":[52.57818,-0.413861],"mid":[52.578336,-0.412958]},{"n":4,"name":"Chapel Court","street":"Chapel Court","doors":20,"bldgs":2,"dist":300,"cul":true,"south":true,"line":[[52.578366,-0.412499],[52.578366,-0.412499],[52.578363,-0.41264],[52.578352,-0.412812],[52.578336,-0.412958],[52.578313,-0.413107],[52.578226,-0.413659],[52.57818,-0.413861],[52.578045,-0.413751],[52.577634,-0.413416],[52.577093,-0.412976],[52.577093,-0.412976],[52.577093,-0.412976],[52.577314,-0.412111],[52.577089,-0.41193]],"blds":[{"ll":[52.577257,-0.41266],"doors":15,"street":"Chapel Court"},{"ll":[52.577092,-0.412146],"doors":5,"street":"Chapel Court"}],"cul_at":[52.577089,-0.41193],"start":[52.577093,-0.412976],"mid":[52.577314,-0.412111]},{"n":5,"name":"Elton Road","street":"Elton Road","doors":62,"bldgs":24,"dist":1030,"cul":false,"south":true,"line":[[52.577089,-0.41193],[52.577089,-0.41193],[52.576885,-0.412718],[52.576861,-0.412812],[52.576661,-0.412677],[52.576211,-0.41232],[52.576197,-0.41231],[52.575779,-0.412009],[52.575661,-0.411922],[52.575661,-0.411922],[52.575661,-0.411922],[52.575779,-0.412009],[52.576197,-0.41231],[52.576211,-0.41232],[52.576661,-0.412677],[52.576861,-0.412812],[52.576947,-0.412875],[52.577093,-0.412976],[52.577634,-0.413416],[52.578045,-0.413751]],"blds":[{"ll":[52.576849,-0.412264],"doors":2,"street":"Elton Road"},{"ll":[52.576646,-0.412055],"doors":3,"street":"Elton Road"},{"ll":[52.576259,-0.411843],"doors":1,"street":"Elton Road"},{"ll":[52.575649,-0.411574],"doors":2,"street":"Elton Road"},{"ll":[52.575964,-0.412636],"doors":1,"street":"Elton Road"},{"ll":[52.576189,-0.412628],"doors":1,"street":"Elton Road"},{"ll":[52.576374,-0.412818],"doors":3,"street":"Elton Road"},{"ll":[52.576587,-0.412968],"doors":3,"street":"Elton Road"},{"ll":[52.576731,-0.413508],"doors":1,"street":"Elton Road"},{"ll":[52.577005,-0.413129],"doors":1,"street":"Elton Road"},{"ll":[52.577449,-0.412843],"doors":7,"street":"Elton Road"},{"ll":[52.577602,-0.413142],"doors":7,"street":"Elton Road"},{"ll":[52.577917,-0.412787],"doors":1,"street":"Elton Road"},{"ll":[52.578025,-0.413265],"doors":2,"street":"Elton Road"},{"ll":[52.577853,-0.413363],"doors":8,"street":"Elton Road"},{"ll":[52.577787,-0.41378],"doors":1,"street":"Elton Road"},{"ll":[52.577643,-0.413791],"doors":5,"street":"Elton Road"},{"ll":[52.57747,-0.413614],"doors":2,"street":"Elton Road"},{"ll":[52.577239,-0.413382],"doors":6,"street":"Elton Road"},{"ll":[52.577088,-0.413968],"doors":1,"street":"Elton Road"},{"ll":[52.577312,-0.414565],"doors":1,"street":"Elton Road"},{"ll":[52.577512,-0.414779],"doors":1,"street":"Elton Road"},{"ll":[52.57757,-0.414349],"doors":1,"street":"Elton Road"},{"ll":[52.577813,-0.414414],"doors":1,"street":"Elton Road"}],"cul_at":null,"start":[52.575661,-0.411922],"mid":[52.576861,-0.412812]},{"n":6,"name":"Riverside Spinney","street":"Riverside Spinney","doors":5,"bldgs":4,"dist":540,"cul":true,"south":false,"line":[[52.578045,-0.413751],[52.580834,-0.415256],[52.580834,-0.415256],[52.580917,-0.415333],[52.58103,-0.415435],[52.581099,-0.415454],[52.581142,-0.415443],[52.58118,-0.415394],[52.581339,-0.414979],[52.581362,-0.414933],[52.581403,-0.414942],[52.581589,-0.415042]],"blds":[{"ll":[52.580916,-0.415143],"doors":1,"street":"Riverside Spinney"},{"ll":[52.581065,-0.414901],"doors":1,"street":"Riverside Spinney"},{"ll":[52.581475,-0.414938],"doors":2,"street":"Riverside Spinney"},{"ll":[52.581476,-0.41468],"doors":1,"street":"Riverside Spinney"}],"cul_at":[52.581562,-0.415061],"start":[52.580834,-0.415256],"mid":[52.58118,-0.415394]},{"n":7,"name":"Peterborough Road","street":"Peterborough Road","doors":12,"bldgs":9,"dist":490,"cul":false,"south":false,"line":[[52.581589,-0.415042],[52.581589,-0.415042],[52.582101,-0.413933],[52.582155,-0.413815],[52.582155,-0.413815],[52.582155,-0.413815],[52.582101,-0.413933],[52.581589,-0.415042],[52.581415,-0.415509],[52.580961,-0.416736]],"blds":[{"ll":[52.581579,-0.414278],"doors":1,"street":"Peterborough Road"},{"ll":[52.581735,-0.413874],"doors":1,"street":"Peterborough Road"},{"ll":[52.581814,-0.413738],"doors":1,"street":"Peterborough Road"},{"ll":[52.582075,-0.413599],"doors":1,"street":"Peterborough Road"},{"ll":[52.581294,-0.415517],"doors":4,"street":"Peterborough Road"},{"ll":[52.58152,-0.415963],"doors":1,"street":"Peterborough Road"},{"ll":[52.58146,-0.416201],"doors":1,"street":"Peterborough Road"},{"ll":[52.580952,-0.41647],"doors":1,"street":"Peterborough Road"},{"ll":[52.580875,-0.416104],"doors":1,"street":"Peterborough Road"}],"cul_at":null,"start":[52.582155,-0.413815],"mid":[52.581589,-0.415042]},{"n":8,"name":"Wansford Mews","street":"Wansford Mews","doors":17,"bldgs":4,"dist":460,"cul":true,"south":false,"line":[[52.580961,-0.416736],[52.580961,-0.416736],[52.581415,-0.415509],[52.581589,-0.415042],[52.582101,-0.413933],[52.582101,-0.413933],[52.582101,-0.413933],[52.582166,-0.414005],[52.582186,-0.414028],[52.582215,-0.414054],[52.582484,-0.414182],[52.582568,-0.414222],[52.582609,-0.414228],[52.582639,-0.414226],[52.582683,-0.414218],[52.582736,-0.414199],[52.582783,-0.41416],[52.582828,-0.414107],[52.582851,-0.414089],[52.582885,-0.414074],[52.582928,-0.41406],[52.582962,-0.414063],[52.583041,-0.41409],[52.583384,-0.414251]],"blds":[{"ll":[52.582265,-0.414526],"doors":4,"street":"Wansford Mews"},{"ll":[52.582194,-0.413963],"doors":2,"street":"Wansford Mews"},{"ll":[52.583077,-0.414302],"doors":10,"street":"Wansford Mews"},{"ll":[52.583452,-0.41455],"doors":1,"street":"Wansford Mews"}],"cul_at":[52.583384,-0.414251],"start":[52.582101,-0.413933],"mid":[52.582736,-0.414199]},{"n":9,"name":"Nene Close","street":"Nene Close","doors":36,"bldgs":10,"dist":560,"cul":false,"south":false,"line":[[52.583384,-0.414251],[52.582545,-0.414965],[52.582545,-0.414965],[52.582506,-0.415022],[52.582449,-0.415061],[52.582271,-0.415083],[52.582236,-0.415126],[52.582035,-0.415615],[52.581983,-0.415769],[52.581966,-0.415927],[52.581969,-0.416073],[52.581993,-0.416236],[52.582033,-0.416418],[52.582093,-0.416613],[52.582119,-0.416702],[52.582169,-0.416903],[52.58221,-0.417163]],"blds":[{"ll":[52.582821,-0.415783],"doors":1,"street":"Nene Close"},{"ll":[52.582835,-0.415487],"doors":1,"street":"Nene Close"},{"ll":[52.582669,-0.41492],"doors":3,"street":"Nene Close"},{"ll":[52.582337,-0.414878],"doors":2,"street":"Nene Close"},{"ll":[52.582275,-0.41547],"doors":6,"street":"Nene Close"},{"ll":[52.581733,-0.415636],"doors":5,"street":"Nene Close"},{"ll":[52.581785,-0.416252],"doors":4,"street":"Nene Close"},{"ll":[52.582113,-0.416115],"doors":4,"street":"Nene Close"},{"ll":[52.582273,-0.416633],"doors":4,"street":"Nene Close"},{"ll":[52.582076,-0.416971],"doors":6,"street":"Nene Close"}],"cul_at":null,"start":[52.582545,-0.414965],"mid":[52.581966,-0.415927]},{"n":10,"name":"Swanhill","street":"Swanhill","doors":15,"bldgs":13,"dist":610,"cul":true,"south":false,"line":[[52.58221,-0.417163],[52.58221,-0.417163],[52.582346,-0.417168],[52.582514,-0.417173],[52.58268,-0.417166],[52.582742,-0.417163],[52.582937,-0.417155],[52.583096,-0.417077],[52.58334,-0.417062],[52.583362,-0.417046],[52.583373,-0.41703],[52.583413,-0.417026],[52.583412,-0.416983],[52.583411,-0.416905],[52.583411,-0.416905],[52.583411,-0.416905],[52.583408,-0.416441],[52.583406,-0.416183],[52.583418,-0.416067],[52.583451,-0.415945],[52.583471,-0.415882],[52.583513,-0.415744],[52.583581,-0.415518],[52.583585,-0.41547],[52.583591,-0.41539],[52.583577,-0.41529],[52.583542,-0.415212],[52.583429,-0.415145],[52.583397,-0.415136],[52.583367,-0.415146]],"blds":[{"ll":[52.583235,-0.416786],"doors":2,"street":"Swanhill"},{"ll":[52.583286,-0.416201],"doors":2,"street":"Swanhill"},{"ll":[52.583604,-0.416493],"doors":1,"street":"Swanhill"},{"ll":[52.583662,-0.416092],"doors":1,"street":"Swanhill"},{"ll":[52.58374,-0.415868],"doors":1,"street":"Swanhill"},{"ll":[52.58379,-0.4156],"doors":1,"street":"Swanhill"},{"ll":[52.583804,-0.415319],"doors":1,"street":"Swanhill"},{"ll":[52.583941,-0.414798],"doors":1,"street":"Swanhill"},{"ll":[52.583769,-0.414671],"doors":1,"street":"Swanhill"},{"ll":[52.583607,-0.414706],"doors":1,"street":"Swanhill"},{"ll":[52.583078,-0.414814],"doors":1,"street":"Swanhill"},{"ll":[52.582965,-0.415113],"doors":1,"street":"Swanhill"},{"ll":[52.583322,-0.415529],"doors":1,"street":"Swanhill"}],"cul_at":[52.583941,-0.414798],"start":[52.583411,-0.416905],"mid":[52.583581,-0.415518]},{"n":11,"name":"Black Swan Spinney","street":"Black Swan Spinney","doors":12,"bldgs":12,"dist":420,"cul":true,"south":false,"line":[[52.583367,-0.415146],[52.584411,-0.415197],[52.584411,-0.415197],[52.584295,-0.416195],[52.584288,-0.416418]],"blds":[{"ll":[52.584157,-0.415469],"doors":1,"street":"Black Swan Spinney"},{"ll":[52.584126,-0.415854],"doors":1,"street":"Black Swan Spinney"},{"ll":[52.584094,-0.41615],"doors":1,"street":"Black Swan Spinney"},{"ll":[52.58408,-0.416446],"doors":1,"street":"Black Swan Spinney"},{"ll":[52.584485,-0.41649],"doors":1,"street":"Black Swan Spinney"},{"ll":[52.584534,-0.41612],"doors":1,"street":"Black Swan Spinney"},{"ll":[52.584558,-0.415897],"doors":1,"street":"Black Swan Spinney"},{"ll":[52.584537,-0.415632],"doors":1,"street":"Black Swan Spinney"},{"ll":[52.584578,-0.41538],"doors":1,"street":"Black Swan Spinney"},{"ll":[52.584546,-0.414983],"doors":1,"street":"Black Swan Spinney"},{"ll":[52.584375,-0.414944],"doors":1,"street":"Black Swan Spinney"},{"ll":[52.584239,-0.41492],"doors":1,"street":"Black Swan Spinney"}],"cul_at":[52.584485,-0.41649],"start":[52.584411,-0.415197],"mid":[52.584295,-0.416195]},{"n":12,"name":"Old North Road","street":"Old North Road","doors":39,"bldgs":20,"dist":1080,"cul":false,"south":false,"line":[[52.584288,-0.416418],[52.584288,-0.416418],[52.584305,-0.416913],[52.584343,-0.416898],[52.584518,-0.416847],[52.584518,-0.416847],[52.584518,-0.416847],[52.584343,-0.416898],[52.584305,-0.416913],[52.58413,-0.416959],[52.584024,-0.416988],[52.583835,-0.417024],[52.583653,-0.417062],[52.583414,-0.417114],[52.583314,-0.417124],[52.582937,-0.417155],[52.582742,-0.417163],[52.58268,-0.417166],[52.582514,-0.417173],[52.582346,-0.417168],[52.58221,-0.417163],[52.581976,-0.417149],[52.581945,-0.417142],[52.581782,-0.417107],[52.581599,-0.417065],[52.581353,-0.416984],[52.581133,-0.416907]],"blds":[{"ll":[52.584175,-0.416834],"doors":2,"street":"Old North Road"},{"ll":[52.584586,-0.417623],"doors":2,"street":"Old North Road"},{"ll":[52.584264,-0.417443],"doors":1,"street":"Old North Road"},{"ll":[52.583896,-0.417456],"doors":1,"street":"Old North Road"},{"ll":[52.583502,-0.417559],"doors":1,"street":"Old North Road"},{"ll":[52.583397,-0.41712],"doors":1,"street":"Old North Road"},{"ll":[52.583674,-0.416711],"doors":2,"street":"Old North Road"},{"ll":[52.583077,-0.416777],"doors":1,"street":"Old North Road"},{"ll":[52.582767,-0.416777],"doors":4,"street":"Old North Road"},{"ll":[52.582856,-0.417446],"doors":1,"street":"Old North Road"},{"ll":[52.583066,-0.417391],"doors":1,"street":"Old North Road"},{"ll":[52.583074,-0.41787],"doors":1,"street":"Old North Road"},{"ll":[52.582688,-0.417913],"doors":1,"street":"Old North Road"},{"ll":[52.582348,-0.418014],"doors":1,"street":"Old North Road"},{"ll":[52.582465,-0.417345],"doors":1,"street":"Old North Road"},{"ll":[52.582306,-0.417404],"doors":2,"street":"Old North Road"},{"ll":[52.582153,-0.417574],"doors":4,"street":"Old North Road"},{"ll":[52.581885,-0.417437],"doors":3,"street":"Old North Road"},{"ll":[52.581865,-0.417098],"doors":5,"street":"Old North Road"},{"ll":[52.581275,-0.416647],"doors":4,"street":"Old North Road"}],"cul_at":null,"start":[52.584518,-0.416847],"mid":[52.582742,-0.417163]},{"n":13,"name":"Robinswood","street":"Robinswood","doors":20,"bldgs":18,"dist":1050,"cul":true,"south":false,"line":[[52.581133,-0.416907],[52.584339,-0.418695],[52.584339,-0.418695],[52.584426,-0.418679],[52.584437,-0.418704],[52.584473,-0.418788],[52.584481,-0.418805],[52.584448,-0.419205],[52.584451,-0.419664],[52.584457,-0.420527],[52.58442,-0.420751],[52.58432,-0.420841],[52.583601,-0.420821]],"blds":[{"ll":[52.584249,-0.4183],"doors":1,"street":"Robinswood"},{"ll":[52.584456,-0.418322],"doors":1,"street":"Robinswood"},{"ll":[52.58462,-0.418522],"doors":1,"street":"Robinswood"},{"ll":[52.584598,-0.418907],"doors":1,"street":"Robinswood"},{"ll":[52.584612,-0.419231],"doors":1,"street":"Robinswood"},{"ll":[52.584595,-0.419675],"doors":2,"street":"Robinswood"},{"ll":[52.584616,-0.42025],"doors":1,"street":"Robinswood"},{"ll":[52.584646,-0.420455],"doors":1,"street":"Robinswood"},{"ll":[52.584651,-0.420809],"doors":1,"street":"Robinswood"},{"ll":[52.58452,-0.421094],"doors":1,"street":"Robinswood"},{"ll":[52.584241,-0.42109],"doors":1,"street":"Robinswood"},{"ll":[52.584025,-0.421083],"doors":1,"street":"Robinswood"},{"ll":[52.583702,-0.421109],"doors":1,"street":"Robinswood"},{"ll":[52.583545,-0.420923],"doors":2,"street":"Robinswood"},{"ll":[52.583773,-0.420383],"doors":1,"street":"Robinswood"},{"ll":[52.584201,-0.420132],"doors":1,"street":"Robinswood"},{"ll":[52.584267,-0.419672],"doors":1,"street":"Robinswood"},{"ll":[52.584258,-0.419023],"doors":1,"street":"Robinswood"}],"cul_at":[52.584339,-0.418695],"start":[52.584339,-0.418695],"mid":[52.584448,-0.419205]},{"n":14,"name":"Robins Field","street":"Robins Field","doors":16,"bldgs":12,"dist":540,"cul":true,"south":false,"line":[[52.583601,-0.420821],[52.583601,-0.420821],[52.582774,-0.420835],[52.582774,-0.420835],[52.582774,-0.420835],[52.583601,-0.420821],[52.583608,-0.420286],[52.583643,-0.41993],[52.583657,-0.419791],[52.583648,-0.419572],[52.583639,-0.419341],[52.583638,-0.419321],[52.583602,-0.41902],[52.583515,-0.418868]],"blds":[{"ll":[52.583848,-0.418624],"doors":1,"street":"Robins Field"},{"ll":[52.583496,-0.418504],"doors":1,"street":"Robins Field"},{"ll":[52.583299,-0.418555],"doors":1,"street":"Robins Field"},{"ll":[52.583368,-0.419443],"doors":4,"street":"Robins Field"},{"ll":[52.583812,-0.419245],"doors":1,"street":"Robins Field"},{"ll":[52.583807,-0.419555],"doors":1,"street":"Robins Field"},{"ll":[52.58381,-0.419821],"doors":1,"street":"Robins Field"},{"ll":[52.583796,-0.420117],"doors":1,"street":"Robins Field"},{"ll":[52.583383,-0.420117],"doors":1,"street":"Robins Field"},{"ll":[52.583334,-0.420473],"doors":1,"street":"Robins Field"},{"ll":[52.583307,-0.42106],"doors":1,"street":"Robins Field"},{"ll":[52.582864,-0.420999],"doors":2,"street":"Robins Field"}],"cul_at":[52.583515,-0.418868],"start":[52.582774,-0.420835],"mid":[52.583648,-0.419572]},{"n":15,"name":"Old Leicester Road","street":"Old Leicester Road","doors":42,"bldgs":23,"dist":850,"cul":false,"south":false,"line":[[52.583515,-0.418868],[52.583515,-0.418868],[52.583602,-0.41902],[52.583638,-0.419321],[52.583639,-0.419341],[52.583648,-0.419572],[52.583657,-0.419791],[52.583643,-0.41993],[52.583608,-0.420286],[52.583601,-0.420821],[52.582774,-0.420835],[52.582763,-0.42102],[52.582763,-0.42102],[52.582763,-0.42102],[52.582774,-0.420835],[52.582776,-0.420625],[52.582771,-0.420297],[52.582758,-0.420155],[52.582735,-0.420016],[52.582703,-0.419883],[52.582674,-0.419797],[52.582661,-0.419758],[52.58261,-0.419641],[52.582557,-0.41954],[52.582536,-0.419499],[52.582435,-0.419337],[52.582379,-0.419259],[52.582347,-0.419214],[52.582274,-0.419114],[52.582206,-0.419028],[52.582151,-0.418959],[52.582139,-0.418946],[52.5821,-0.418905],[52.582048,-0.418849],[52.582014,-0.418813],[52.581944,-0.418742],[52.581923,-0.41872],[52.581909,-0.418706],[52.58177,-0.418578],[52.58175,-0.418561],[52.581643,-0.418469],[52.581544,-0.418384],[52.581438,-0.418299],[52.581399,-0.418268],[52.581284,-0.418175],[52.58105,-0.417984],[52.581039,-0.417975],[52.580964,-0.417903],[52.580906,-0.417826],[52.580863,-0.41774],[52.580829,-0.417657],[52.5808,-0.417521],[52.580795,-0.417442],[52.580802,-0.417338],[52.580828,-0.4172],[52.580871,-0.417018],[52.580893,-0.416943]],"blds":[{"ll":[52.582438,-0.421029],"doors":1,"street":"Old Leicester Road"},{"ll":[52.582514,-0.420817],"doors":2,"street":"Old Leicester Road"},{"ll":[52.58247,-0.42046],"doors":1,"street":"Old Leicester Road"},{"ll":[52.582476,-0.420238],"doors":1,"street":"Old Leicester Road"},{"ll":[52.582374,-0.419991],"doors":1,"street":"Old Leicester Road"},{"ll":[52.58228,-0.419684],"doors":1,"street":"Old Leicester Road"},{"ll":[52.582188,-0.41954],"doors":1,"street":"Old Leicester Road"},{"ll":[52.581998,-0.419414],"doors":1,"street":"Old Leicester Road"},{"ll":[52.582771,-0.419371],"doors":1,"street":"Old Leicester Road"},{"ll":[52.582661,-0.419228],"doors":1,"street":"Old Leicester Road"},{"ll":[52.582569,-0.419069],"doors":1,"street":"Old Leicester Road"},{"ll":[52.5823,-0.418803],"doors":6,"street":"Old Leicester Road"},{"ll":[52.582468,-0.418238],"doors":2,"street":"Old Leicester Road"},{"ll":[52.58216,-0.418109],"doors":2,"street":"Old Leicester Road"},{"ll":[52.581956,-0.418323],"doors":1,"street":"Old Leicester Road"},{"ll":[52.582103,-0.418569],"doors":2,"street":"Old Leicester Road"},{"ll":[52.581881,-0.418724],"doors":1,"street":"Old Leicester Road"},{"ll":[52.581769,-0.419112],"doors":2,"street":"Old Leicester Road"},{"ll":[52.58155,-0.418869],"doors":1,"street":"Old Leicester Road"},{"ll":[52.581359,-0.418699],"doors":1,"street":"Old Leicester Road"},{"ll":[52.581089,-0.418694],"doors":1,"street":"Old Leicester Road"},{"ll":[52.580878,-0.418391],"doors":1,"street":"Old Leicester Road"},{"ll":[52.581197,-0.417474],"doors":10,"street":"Old Leicester Road"}],"cul_at":null,"start":[52.582763,-0.42102],"mid":[52.581944,-0.418742]},{"n":16,"name":"The Stables","street":"The Stables","doors":1,"bldgs":1,"dist":60,"cul":true,"south":false,"line":[[52.580893,-0.416943],[52.580893,-0.416943],[52.580871,-0.417018],[52.580828,-0.4172],[52.580802,-0.417338],[52.580795,-0.417442],[52.5808,-0.417521],[52.580829,-0.417657],[52.580863,-0.41774],[52.580906,-0.417826],[52.580964,-0.417903],[52.581039,-0.417975],[52.58105,-0.417984],[52.581284,-0.418175],[52.581353,-0.418005],[52.581409,-0.417868],[52.581409,-0.417868],[52.581409,-0.417868]],"blds":[{"ll":[52.581616,-0.417774],"doors":1,"street":"The Stables"}],"cul_at":[52.581616,-0.417774],"start":[52.581409,-0.417868],"mid":[52.581409,-0.417868]},{"n":17,"name":"Yarwell Road","street":"Yarwell Road","doors":10,"bldgs":7,"dist":520,"cul":false,"south":false,"line":[[52.581409,-0.417868],[52.581409,-0.417868],[52.581353,-0.418005],[52.581284,-0.418175],[52.58105,-0.417984],[52.581039,-0.417975],[52.580964,-0.417903],[52.580906,-0.417826],[52.580863,-0.41774],[52.580829,-0.417657],[52.5808,-0.417521],[52.580732,-0.417536],[52.580669,-0.417574],[52.580624,-0.417631],[52.580583,-0.417686],[52.580565,-0.417746],[52.580565,-0.417746],[52.580565,-0.417746],[52.580544,-0.417831],[52.580463,-0.418168],[52.580353,-0.418727],[52.580292,-0.419082],[52.580246,-0.41951],[52.580232,-0.419731],[52.580179,-0.419975],[52.580113,-0.420228],[52.580058,-0.42042],[52.579897,-0.420804]],"blds":[{"ll":[52.580613,-0.418076],"doors":1,"street":"Yarwell Road"},{"ll":[52.580446,-0.417625],"doors":1,"street":"Yarwell Road"},{"ll":[52.580233,-0.417869],"doors":1,"street":"Yarwell Road"},{"ll":[52.580133,-0.418477],"doors":1,"street":"Yarwell Road"},{"ll":[52.580504,-0.418641],"doors":1,"street":"Yarwell Road"},{"ll":[52.579682,-0.420237],"doors":4,"street":"Yarwell Road"},{"ll":[52.579799,-0.420533],"doors":1,"street":"Yarwell Road"}],"cul_at":null,"start":[52.580565,-0.417746],"mid":[52.580246,-0.41951]}],"outl":[{"name":"Elton Road south end (by car)","doors":6,"marks":[[52.575346,-0.411448],[52.574097,-0.414828],[52.574546,-0.414133],[52.574609,-0.414854],[52.575319,-0.41113],[52.573819,-0.414941]]},{"name":"North of the A47 interchange: Thackers Close & Old North Road","doors":16,"marks":[[52.586762,-0.416659],[52.586437,-0.416568],[52.587112,-0.416602],[52.585737,-0.416652],[52.586897,-0.416625],[52.586624,-0.417786],[52.586838,-0.417645],[52.587063,-0.417623],[52.587305,-0.417584],[52.586442,-0.41763],[52.586429,-0.417262],[52.586818,-0.417003],[52.587247,-0.416583],[52.587292,-0.416581],[52.587381,-0.416578],[52.587435,-0.416576]]}],"summary":{"core":374,"core_in":243,"core_south":124,"outl":22,"outl_in":16,"total":396,"dist":10084.40923949432,"back":320.41756569554394}}</script>
+<script>
+(function(){
+var D = JSON.parse(document.getElementById('data').textContent);
+var COLORS = ["#e6194b","#2fa64a","#4363d8","#f58231","#911eb4","#0aa5a5","#c9a400","#d61fd0","#7a5230","#2f6f2f"];
+function col(n){ return COLORS[(n-1) % COLORS.length]; }
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function doors(n){ return n + (n === 1 ? ' door' : ' doors'); }
+
+var map = L.map('map', {zoomControl: true});
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom: 19,
+  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+}).addTo(map);
+
+var routeLayer = L.layerGroup();
+var homeLayer = L.layerGroup();
+var legLayer = L.layerGroup();
+var culLayer = L.layerGroup();
+var outLayer = L.layerGroup();
+var bounds = [];
+var labelTips = []; // permanent tooltips shown at street zoom
+
+function divIcon(html, w, h, cls){ return L.divIcon({className: cls || '', html: html, iconSize: [w, h], iconAnchor: [w/2, h/2]}); }
+
+D.legs.forEach(function(l){
+  var c = col(l.n);
+  // route line + connectors drawn as one polyline per leg
+  L.polyline(l.line, {color: c, weight: 4, opacity: 0.85}).addTo(routeLayer);
+  // direction arrows along the line
+  for (var i = 0; i < l.line.length - 1; i++) {
+    var a = l.line[i], b = l.line[i+1];
+    var pa = map.options.crs.project(L.latLng(a)), pb = map.options.crs.project(L.latLng(b));
+    var d = pa.distanceTo(pb);
+    if (d < 12) continue;
+    var ang = Math.atan2(pb.x - pa.x, pb.y - pa.y) * 180 / Math.PI;
+    var mid = L.latLng((a[0]+b[0])/2, (a[1]+b[1])/2);
+    L.marker(mid, {interactive: false, keyboard: false, icon: divIcon('<div class="arrow" style="transform:rotate(' + (ang - 90) + 'deg);color:' + c + '">&#10148;</div>', 16, 16)}).addTo(routeLayer);
+  }
+  // homes / buildings
+  l.blds.forEach(function(b){
+    var m = L.marker(b.ll, {icon: divIcon('<div class="bldg' + (b.doors > 1 ? ' multi' : '') + '" style="background:' + c + '">' + l.n + '</div>', 22, 22)});
+    m.bindPopup('<b>' + esc(b.street) + '</b><br>Leg ' + l.n + ': ' + esc(l.name) + '<br>' + doors(b.doors) + ' in this building' + (l.cul ? '<br>Cul-de-sac street' : '') + (l.south ? '<br>South of the river (Sibson-cum-Stibbington parish)' : ''));
+    m.addTo(homeLayer);
+    bounds.push(b.ll);
+  });
+  // numbered leg start
+  var s = L.marker(l.start, {icon: divIcon('<div class="legstart" style="background:' + c + '">' + l.n + '</div>', 28, 28), zIndexOffset: 500});
+  s.bindPopup('<b>Leg ' + l.n + ' starts here</b><br>' + esc(l.name) + '<br>' + doors(l.doors) + ' on this leg' + (l.cul ? '<br>Cul-de-sac: walk in and back out' : ''));
+  s.bindTooltip('Leg ' + l.n + ' · ' + esc(l.name) + ' · ' + l.doors, {permanent: true, direction: 'right', offset: [14, 0], className: 'leglbl'});
+  s.addTo(legLayer);
+  labelTips.push(s);
+  // cul-de-sac
+  if (l.cul && l.cul_at) {
+    var cm = L.marker(l.cul_at, {icon: divIcon('<div class="cul">C</div>', 20, 20), zIndexOffset: 400});
+    cm.bindPopup('<b>Cul-de-sac</b><br>' + esc(l.name) + '<br>Walk in and back out the same way');
+    cm.addTo(culLayer);
+  }
+});
+L.polyline(D.returnline, {color: '#444', weight: 2, dashArray: '5 6'}).addTo(routeLayer);
+
+// start / finish
+var st = L.marker(D.start, {zIndexOffset: 1000, icon: L.divIcon({className: '', html: '<div style="font-size:30px;line-height:30px;text-align:center;color:#111;text-shadow:0 0 3px #fff,0 0 3px #fff">&#9733;</div>', iconSize: [30, 30], iconAnchor: [15, 15]})});
+st.bindPopup('<b>Start / finish</b><br>Village sign on Bridge End, by St Mary\'s Church<br>Parking: roadside only');
+st.bindTooltip('START / FINISH', {permanent: true, direction: 'bottom', offset: [0, 12], className: 'startlbl'}).openTooltip();
+st.addTo(legLayer);
+bounds.push(D.start);
+
+// outlying by-car homes
+D.outl.forEach(function(o){
+  o.marks.forEach(function(p){
+    var m = L.marker(p, {icon: divIcon('<div class="outl"></div>', 12, 12)});
+    m.bindPopup('<b>Outlying, by car</b><br>' + esc(o.name) + '<br>' + o.doors + ' doors in this group');
+    m.addTo(outLayer);
+  });
+});
+
+routeLayer.addTo(map); homeLayer.addTo(map); legLayer.addTo(map); culLayer.addTo(map); outLayer.addTo(map);
+L.control.layers(null, {
+  'Numbered route': routeLayer,
+  'Homes (markers)': homeLayer,
+  'Leg starts': legLayer,
+  'Cul-de-sacs': culLayer,
+  'Outlying homes (by car)': outLayer
+}, {collapsed: true, position: 'topright'}).addTo(map);
+
+var legend = L.control({position: 'bottomleft'});
+legend.onAdd = function(){
+  var d = L.DomUtil.create('div', 'legend');
+  d.innerHTML = '<span style="font-size:20px">&#9733;</span> Start / finish<br><span class="sw" style="background:#4363d8;border-radius:5px;border:2px solid #111">3</span> Leg start (numbered)<br><span class="sw" style="background:#4363d8">3</span> Building, coloured and numbered by leg<br><span class="cul" style="display:inline-block;margin:0 2px">C</span> Cul-de-sac<br><span class="outl" style="display:inline-block;margin:0 4px"></span> Outlying, by car';
+  return d;
+};
+legend.addTo(map);
+L.control.scale({imperial: true, metric: true, position: 'bottomright'}).addTo(map);
+
+map.fitBounds(L.latLngBounds(bounds), {padding: [20, 20]});
+
+// labels only at street zoom (17+)
+function updateLabels(){
+  var show = map.getZoom() >= 17;
+  labelTips.forEach(function(m){
+    var t = m.getTooltip(); if (!t) return;
+    if (show) { if (!m.isTooltipOpen()) m.openTooltip(); }
+    else { if (m.isTooltipOpen()) m.closeTooltip(); }
+  });
+}
+map.on('zoomend', updateLabels);
+map.on('layeradd', updateLabels);
+updateLabels();
+
+// street list
+var tb = document.querySelector('#legs tbody');
+var html = '';
+D.legs.forEach(function(l){
+  var notes = [];
+  if (l.cul) notes.push('Cul-de-sac: in and back out');
+  if (l.south) notes.push('South of the river');
+  html += '<tr><td><span class="sw" style="background:' + col(l.n) + '">' + l.n + '</span></td><td>' + esc(l.name) + '</td><td class="num">' + l.doors + '</td><td class="num">' + l.bldgs + '</td><td>' + notes.join('; ') + '</td></tr>';
+});
+html += '<tr class="total"><td></td><td>Walking round total</td><td class="num">374</td><td class="num"></td><td>incl. return to start</td></tr>';
+D.outl.forEach(function(o){
+  html += '<tr><td></td><td>Outlying, by car: ' + esc(o.name) + '</td><td class="num">' + o.doors + '</td><td class="num"></td><td>Not in the walking round</td></tr>';
+});
+html += '<tr class="total"><td></td><td>All doors (estimates)</td><td class="num">396</td><td class="num"></td><td>Census 2021, Wansford parish: 219 households</td></tr>';
+tb.innerHTML = html;
+
+// collapse the panel by default on small screens so the map gets room
+if (window.innerWidth < 700) document.querySelector('details').open = false;
+})();
+</script>
+</body>
+</html>
